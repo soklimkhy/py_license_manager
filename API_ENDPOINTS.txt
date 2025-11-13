@@ -1,0 +1,648 @@
+================================================================================
+                    LICENSE MANAGER API ENDPOINTS
+================================================================================
+
+Base URL: http://127.0.0.1:8000
+
+Test Credentials:
+  Username: admin
+  Password: admin123
+
+================================================================================
+                        AUTHENTICATION ENDPOINTS
+================================================================================
+
+1. REGISTER NEW USER
+   POST /api/accounts/register/
+   
+   Request Body:
+   {
+     "username": "john_doe",
+     "email": "john@example.com",
+     "password": "SecurePass123!",
+     "password2": "SecurePass123!"
+   }
+   
+   Response (201):
+   {
+     "username": "john_doe",
+     "email": "john@example.com"
+   }
+
+--------------------------------------------------------------------------------
+
+2. LOGIN (Get JWT Tokens)
+   POST /api/accounts/token/
+   
+   Request Body:
+   {
+     "username": "admin",
+     "password": "admin123"
+   }
+   
+   Response (200):
+   {
+     "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+
+--------------------------------------------------------------------------------
+
+3. REFRESH ACCESS TOKEN
+   POST /api/accounts/token/refresh/
+   
+   Request Body:
+   {
+     "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+   
+   Response (200):
+   {
+     "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+
+--------------------------------------------------------------------------------
+
+4. GET CURRENT USER INFO
+   GET /api/accounts/me/
+   Headers: Authorization: Bearer {access_token}
+   
+   Response (200):
+   {
+     "id": 1,
+     "username": "admin",
+     "email": "admin@example.com",
+     "company_name": null,
+     "profile_picture": null
+   }
+
+--------------------------------------------------------------------------------
+
+5. GET USER DETAILS BY ID
+   GET /api/accounts/{user_id}/
+   Headers: Authorization: Bearer {access_token}
+   
+   Response (200):
+   {
+     "id": 1,
+     "username": "admin",
+     "email": "admin@example.com",
+     "company_name": null,
+     "profile_picture": null
+   }
+
+================================================================================
+                    PRODUCTS & SUBSCRIPTION PLANS
+================================================================================
+
+6. LIST ALL PRODUCTS
+   GET /api/subscriptions/products/
+   Headers: Authorization: Bearer {access_token}
+   
+   Response (200):
+   [
+     {
+       "id": 1,
+       "name": "Premium Software",
+       "description": "Full-featured premium software package"
+     },
+     {
+       "id": 2,
+       "name": "Basic Software",
+       "description": "Basic software with essential features"
+     }
+   ]
+
+--------------------------------------------------------------------------------
+
+7. LIST ALL SUBSCRIPTION PLANS
+   GET /api/subscriptions/plans/
+   Headers: Authorization: Bearer {access_token}
+   
+   Response (200):
+   [
+     {
+       "id": 1,
+       "product": {
+         "id": 1,
+         "name": "Premium Software",
+         "description": "Full-featured premium software package"
+       },
+       "name": "Monthly Plan",
+       "duration_months": 1,
+       "price": "29.99"
+     },
+     {
+       "id": 2,
+       "product": {
+         "id": 1,
+         "name": "Premium Software",
+         "description": "Full-featured premium software package"
+       },
+       "name": "Annual Plan",
+       "duration_months": 12,
+       "price": "299.99"
+     }
+   ]
+
+--------------------------------------------------------------------------------
+
+8. CREATE SUBSCRIPTION PLAN
+   POST /api/subscriptions/plans/
+   Headers: Authorization: Bearer {access_token}
+   
+   Request Body:
+   {
+     "product_id": 1,
+     "name": "Quarterly Plan",
+     "duration_months": 3,
+     "price": "79.99"
+   }
+   
+   Response (201):
+   {
+     "id": 3,
+     "product": {
+       "id": 1,
+       "name": "Premium Software",
+       "description": "Full-featured premium software package"
+     },
+     "name": "Quarterly Plan",
+     "duration_months": 3,
+     "price": "79.99"
+   }
+
+--------------------------------------------------------------------------------
+
+9. GET SUBSCRIPTION PLAN DETAILS
+   GET /api/subscriptions/plans/{plan_id}/
+   Headers: Authorization: Bearer {access_token}
+   
+   Response (200):
+   {
+     "id": 1,
+     "product": {
+       "id": 1,
+       "name": "Premium Software",
+       "description": "Full-featured premium software package"
+     },
+     "name": "Monthly Plan",
+     "duration_months": 1,
+     "price": "29.99"
+   }
+
+================================================================================
+                        LICENSE KEY ENDPOINTS
+================================================================================
+
+10. LIST USER'S LICENSES
+    GET /api/licenses/licenses/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (200):
+    [
+      {
+        "id": 1,
+        "key": "550e8400-e29b-41d4-a716-446655440000",
+        "user": 1,
+        "plan": 1,
+        "plan_name": "Monthly Plan",
+        "product": 1,
+        "product_name": "Premium Software",
+        "max_devices": 3,
+        "used_devices": 1,
+        "is_active": true,
+        "created_at": "2025-11-13T10:30:00Z",
+        "expires_at": "2025-12-13T10:30:00Z",
+        "is_expired": false,
+        "can_add_device": true
+      }
+    ]
+
+--------------------------------------------------------------------------------
+
+11. CREATE LICENSE KEY
+    POST /api/licenses/licenses/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "plan": 1,
+      "product": 1,
+      "max_devices": 5,
+      "is_active": true,
+      "expires_at": "2026-11-13T10:30:00Z"
+    }
+    
+    Response (201):
+    {
+      "id": 2,
+      "key": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "user": 1,
+      "plan": 1,
+      "plan_name": "Monthly Plan",
+      "product": 1,
+      "product_name": "Premium Software",
+      "max_devices": 5,
+      "used_devices": 0,
+      "is_active": true,
+      "created_at": "2025-11-13T12:00:00Z",
+      "expires_at": "2026-11-13T10:30:00Z",
+      "is_expired": false,
+      "can_add_device": true
+    }
+
+--------------------------------------------------------------------------------
+
+12. GET LICENSE KEY DETAILS
+    GET /api/licenses/licenses/{license_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (200):
+    {
+      "id": 1,
+      "key": "550e8400-e29b-41d4-a716-446655440000",
+      "user": 1,
+      "plan": 1,
+      "plan_name": "Monthly Plan",
+      "product": 1,
+      "product_name": "Premium Software",
+      "max_devices": 3,
+      "used_devices": 1,
+      "is_active": true,
+      "created_at": "2025-11-13T10:30:00Z",
+      "expires_at": "2025-12-13T10:30:00Z",
+      "is_expired": false,
+      "can_add_device": true
+    }
+
+--------------------------------------------------------------------------------
+
+13. UPDATE LICENSE KEY
+    PUT /api/licenses/licenses/{license_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "plan": 1,
+      "product": 1,
+      "max_devices": 5,
+      "is_active": true,
+      "expires_at": "2026-11-13T10:30:00Z"
+    }
+    
+    Response (200):
+    {
+      "id": 1,
+      "key": "550e8400-e29b-41d4-a716-446655440000",
+      "user": 1,
+      "plan": 1,
+      "plan_name": "Monthly Plan",
+      "product": 1,
+      "product_name": "Premium Software",
+      "max_devices": 5,
+      "used_devices": 1,
+      "is_active": true,
+      "created_at": "2025-11-13T10:30:00Z",
+      "expires_at": "2026-11-13T10:30:00Z",
+      "is_expired": false,
+      "can_add_device": true
+    }
+
+--------------------------------------------------------------------------------
+
+14. PARTIAL UPDATE LICENSE KEY
+    PATCH /api/licenses/licenses/{license_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "is_active": false
+    }
+    
+    Response (200):
+    {
+      "id": 1,
+      "key": "550e8400-e29b-41d4-a716-446655440000",
+      "user": 1,
+      "plan": 1,
+      "plan_name": "Monthly Plan",
+      "product": 1,
+      "product_name": "Premium Software",
+      "max_devices": 3,
+      "used_devices": 1,
+      "is_active": false,
+      "created_at": "2025-11-13T10:30:00Z",
+      "expires_at": "2025-12-13T10:30:00Z",
+      "is_expired": false,
+      "can_add_device": true
+    }
+
+--------------------------------------------------------------------------------
+
+15. DELETE LICENSE KEY
+    DELETE /api/licenses/licenses/{license_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (204): No Content
+
+--------------------------------------------------------------------------------
+
+16. ACTIVATE DEVICE FOR LICENSE (Custom Action)
+    POST /api/licenses/licenses/{license_id}/activate_device/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "device_name": "John's MacBook Pro",
+      "device_id": "MAC-12345-ABCDE"
+    }
+    
+    Response (201):
+    {
+      "id": 1,
+      "license_key": 1,
+      "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+      "device_name": "John's MacBook Pro",
+      "device_id": "MAC-12345-ABCDE",
+      "activated_at": "2025-11-13T12:15:00Z"
+    }
+    
+    Error Response (400) - Max devices reached:
+    {
+      "error": "Maximum device limit reached"
+    }
+    
+    Error Response (400) - Missing required fields:
+    {
+      "error": "device_name and device_id are required"
+    }
+
+================================================================================
+                            DEVICE ENDPOINTS
+================================================================================
+
+17. LIST USER'S DEVICES
+    GET /api/licenses/devices/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (200):
+    [
+      {
+        "id": 1,
+        "license_key": 1,
+        "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+        "device_name": "John's MacBook Pro",
+        "device_id": "MAC-12345-ABCDE",
+        "activated_at": "2025-11-13T12:15:00Z"
+      },
+      {
+        "id": 2,
+        "license_key": 1,
+        "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+        "device_name": "John's iPhone",
+        "device_id": "IPHONE-67890-FGHIJ",
+        "activated_at": "2025-11-13T14:30:00Z"
+      }
+    ]
+
+--------------------------------------------------------------------------------
+
+18. CREATE DEVICE (Manual Registration)
+    POST /api/licenses/devices/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "license_key": 1,
+      "device_name": "Office Desktop",
+      "device_id": "PC-99999-ZZZZZ"
+    }
+    
+    Response (201):
+    {
+      "id": 3,
+      "license_key": 1,
+      "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+      "device_name": "Office Desktop",
+      "device_id": "PC-99999-ZZZZZ",
+      "activated_at": "2025-11-13T15:00:00Z"
+    }
+
+--------------------------------------------------------------------------------
+
+19. GET DEVICE DETAILS
+    GET /api/licenses/devices/{device_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (200):
+    {
+      "id": 1,
+      "license_key": 1,
+      "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+      "device_name": "John's MacBook Pro",
+      "device_id": "MAC-12345-ABCDE",
+      "activated_at": "2025-11-13T12:15:00Z"
+    }
+
+--------------------------------------------------------------------------------
+
+20. UPDATE DEVICE
+    PUT /api/licenses/devices/{device_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Request Body:
+    {
+      "license_key": 1,
+      "device_name": "John's New MacBook Pro",
+      "device_id": "MAC-12345-ABCDE"
+    }
+    
+    Response (200):
+    {
+      "id": 1,
+      "license_key": 1,
+      "license_key_value": "550e8400-e29b-41d4-a716-446655440000",
+      "device_name": "John's New MacBook Pro",
+      "device_id": "MAC-12345-ABCDE",
+      "activated_at": "2025-11-13T12:15:00Z"
+    }
+
+--------------------------------------------------------------------------------
+
+21. DELETE DEVICE
+    DELETE /api/licenses/devices/{device_id}/
+    Headers: Authorization: Bearer {access_token}
+    
+    Response (204): No Content
+    
+    Note: After deleting a device, remember to decrement the license's 
+          used_devices count manually if needed.
+
+================================================================================
+                        CURL COMMAND EXAMPLES
+================================================================================
+
+# 1. Register a new user
+curl -X POST http://127.0.0.1:8000/api/accounts/register/ \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"testuser\",\"email\":\"test@example.com\",\"password\":\"Test123!\",\"password2\":\"Test123!\"}"
+
+# 2. Login and get token
+curl -X POST http://127.0.0.1:8000/api/accounts/token/ \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"admin\",\"password\":\"admin123\"}"
+
+# 3. Get current user info (replace YOUR_TOKEN)
+curl -X GET http://127.0.0.1:8000/api/accounts/me/ \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# 4. List all products
+curl -X GET http://127.0.0.1:8000/api/subscriptions/products/ \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# 5. Create a license
+curl -X POST http://127.0.0.1:8000/api/licenses/licenses/ \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"plan\":1,\"product\":1,\"max_devices\":3,\"is_active\":true,\"expires_at\":\"2026-11-13T10:30:00Z\"}"
+
+# 6. Activate a device
+curl -X POST http://127.0.0.1:8000/api/licenses/licenses/1/activate_device/ \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"device_name\":\"My Laptop\",\"device_id\":\"DEVICE-12345\"}"
+
+# 7. List user's licenses
+curl -X GET http://127.0.0.1:8000/api/licenses/licenses/ \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# 8. List user's devices
+curl -X GET http://127.0.0.1:8000/api/licenses/devices/ \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+================================================================================
+                        POWERSHELL EXAMPLES
+================================================================================
+
+# 1. Login and get token
+$response = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/accounts/token/" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"username":"admin","password":"admin123"}'
+$token = $response.access
+
+# 2. Get current user info
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/accounts/me/" `
+  -Method Get `
+  -Headers @{"Authorization"="Bearer $token"}
+
+# 3. Create a license
+$body = @{
+  plan = 1
+  product = 1
+  max_devices = 3
+  is_active = $true
+  expires_at = "2026-11-13T10:30:00Z"
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/licenses/licenses/" `
+  -Method Post `
+  -Headers @{"Authorization"="Bearer $token"} `
+  -ContentType "application/json" `
+  -Body $body
+
+# 4. Activate a device
+$deviceBody = @{
+  device_name = "My Laptop"
+  device_id = "DEVICE-12345"
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/licenses/licenses/1/activate_device/" `
+  -Method Post `
+  -Headers @{"Authorization"="Bearer $token"} `
+  -ContentType "application/json" `
+  -Body $deviceBody
+
+================================================================================
+                        ERROR RESPONSES
+================================================================================
+
+401 Unauthorized (Missing or Invalid Token):
+{
+  "detail": "Authentication credentials were not provided."
+}
+
+401 Unauthorized (Expired Token):
+{
+  "detail": "Given token not valid for any token type",
+  "code": "token_not_valid",
+  "messages": [
+    {
+      "token_class": "AccessToken",
+      "token_type": "access",
+      "message": "Token is invalid or expired"
+    }
+  ]
+}
+
+400 Bad Request (Validation Error):
+{
+  "field_name": [
+    "This field is required."
+  ]
+}
+
+404 Not Found:
+{
+  "detail": "Not found."
+}
+
+403 Forbidden:
+{
+  "detail": "You do not have permission to perform this action."
+}
+
+================================================================================
+                        NOTES & TIPS
+================================================================================
+
+1. All authenticated endpoints require the Authorization header:
+   Authorization: Bearer {access_token}
+
+2. Access tokens expire after 30 minutes. Use the refresh endpoint to get 
+   a new access token without logging in again.
+
+3. Users can only see and manage their own licenses and devices due to 
+   the implemented filtering.
+
+4. When creating a license, it will automatically be assigned to the 
+   current authenticated user.
+
+5. The activate_device endpoint automatically increments the used_devices 
+   count and validates against max_devices.
+
+6. License keys (UUID) are automatically generated and cannot be modified.
+
+7. DateTime fields should be in ISO 8601 format: "YYYY-MM-DDTHH:MM:SSZ"
+
+8. Before creating licenses, ensure you have products and subscription 
+   plans created in the database (use Django admin or create via API).
+
+================================================================================
+                        ADMIN PANEL
+================================================================================
+
+Access Django Admin at: http://127.0.0.1:8000/admin/
+
+Login with superuser credentials:
+  Username: admin
+  Password: admin123
+
+From admin panel you can:
+- Create/Edit Products
+- Create/Edit Subscription Plans
+- View all Licenses and Devices
+- Manage Users
+
+================================================================================

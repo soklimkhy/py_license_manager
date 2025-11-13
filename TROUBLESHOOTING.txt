@@ -1,0 +1,198 @@
+================================================================================
+                    TROUBLESHOOTING GUIDE
+================================================================================
+
+ISSUE: 400 Bad Request when creating Subscription Plans
+------------------------------------------------------------------------
+
+PROBLEM:
+You're getting a 400 error when trying to POST to /api/subscriptions/plans/
+
+SOLUTION:
+Make sure you're using "product_id" (not "product") in your request body.
+
+CORRECT REQUEST BODY:
+{
+  "product_id": 1,
+  "name": "Test Plan",
+  "duration_months": 6,
+  "price": "149.99"
+}
+
+INCORRECT (will cause 400 error):
+{
+  "product": 1,           <-- WRONG! Use "product_id" instead
+  "name": "Test Plan",
+  "duration_months": 6,
+  "price": "149.99"
+}
+
+================================================================================
+                    TESTING WITH CURL
+================================================================================
+
+1. First, login and get your token:
+   
+   curl -X POST http://127.0.0.1:8000/api/accounts/token/ ^
+     -H "Content-Type: application/json" ^
+     -d "{\"username\":\"admin\",\"password\":\"admin123\"}"
+   
+   Save the "access" token from the response.
+
+2. List existing products to get a product_id:
+   
+   curl -X GET http://127.0.0.1:8000/api/subscriptions/products/ ^
+     -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+   
+   You should see products with IDs like 1, 2, 3.
+
+3. Create a new subscription plan (use product_id from step 2):
+   
+   curl -X POST http://127.0.0.1:8000/api/subscriptions/plans/ ^
+     -H "Authorization: Bearer YOUR_ACCESS_TOKEN" ^
+     -H "Content-Type: application/json" ^
+     -d "{\"product_id\":1,\"name\":\"6-Month Plan\",\"duration_months\":6,\"price\":\"149.99\"}"
+
+================================================================================
+                    TESTING WITH POWERSHELL
+================================================================================
+
+# Step 1: Login
+$loginResponse = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/accounts/token/" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"username":"admin","password":"admin123"}'
+
+$token = $loginResponse.access
+Write-Host "Token obtained: $($token.Substring(0,20))..."
+
+# Step 2: List products
+$products = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/subscriptions/products/" `
+  -Method Get `
+  -Headers @{"Authorization"="Bearer $token"}
+
+Write-Host "`nAvailable Products:"
+$products | ForEach-Object { Write-Host "  ID: $($_.id) - $($_.name)" }
+
+# Step 3: Create a new plan (using product_id)
+$planData = @{
+    product_id = 1                    # <-- Use product_id, not product
+    name = "6-Month Plan"
+    duration_months = 6
+    price = "149.99"
+} | ConvertTo-Json
+
+$newPlan = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/subscriptions/plans/" `
+  -Method Post `
+  -Headers @{"Authorization"="Bearer $token"} `
+  -ContentType "application/json" `
+  -Body $planData
+
+Write-Host "`nPlan created successfully:"
+$newPlan | ConvertTo-Json
+
+# Step 4: List all plans
+$plans = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/subscriptions/plans/" `
+  -Method Get `
+  -Headers @{"Authorization"="Bearer $token"}
+
+Write-Host "`nAll Available Plans:"
+$plans | ForEach-Object { 
+    Write-Host "  ID: $($_.id) - $($_.product.name) - $($_.name) - $$$($_.price)"
+}
+
+================================================================================
+                    SAMPLE DATA AVAILABLE
+================================================================================
+
+The system now has these products and plans pre-loaded:
+
+PRODUCTS:
+  1. Premium Software
+  2. Basic Software
+  3. Enterprise Software
+
+SUBSCRIPTION PLANS:
+  1. Premium Software - Monthly Plan (1 month) - $29.99
+  2. Premium Software - Quarterly Plan (3 months) - $79.99
+  3. Premium Software - Annual Plan (12 months) - $299.99
+  4. Basic Software - Monthly Plan (1 month) - $9.99
+  5. Basic Software - Annual Plan (12 months) - $99.99
+  6. Enterprise Software - Monthly Plan (1 month) - $99.99
+  7. Enterprise Software - Annual Plan (12 months) - $999.99
+
+You can now create licenses using these plans!
+
+================================================================================
+                    COMMON API ERRORS
+================================================================================
+
+ERROR: "Authentication credentials were not provided"
+CAUSE: Missing or incorrect Authorization header
+FIX: Add header: Authorization: Bearer YOUR_ACCESS_TOKEN
+
+ERROR: "Given token not valid for any token type"
+CAUSE: Token expired (after 30 minutes)
+FIX: Use refresh token endpoint to get new access token
+
+ERROR: 400 Bad Request on creating subscription plan
+CAUSE: Using "product" instead of "product_id"
+FIX: Change request body to use "product_id": 1
+
+ERROR: "user_id does not exist" when creating license
+CAUSE: Trying to manually set user field
+FIX: Don't include "user" in request - it's set automatically
+
+ERROR: 404 Not Found on license operations
+CAUSE: Trying to access another user's license
+FIX: Only access your own licenses (filtered automatically)
+
+================================================================================
+                    QUICK TEST SCRIPT (PowerShell)
+================================================================================
+
+Save this as test_api.ps1 and run it:
+
+# Login
+$cred = @{username="admin";password="admin123"} | ConvertTo-Json
+$auth = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/accounts/token/" -Method Post -ContentType "application/json" -Body $cred
+$h = @{"Authorization"="Bearer $($auth.access)"}
+
+# Get current user
+Write-Host "Current User:"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/accounts/me/" -Headers $h | ConvertTo-Json
+
+# List products
+Write-Host "`nProducts:"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/subscriptions/products/" -Headers $h | ConvertTo-Json
+
+# List plans
+Write-Host "`nSubscription Plans:"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/subscriptions/plans/" -Headers $h | ConvertTo-Json
+
+# Create a license
+Write-Host "`nCreating License..."
+$license = @{
+    plan = 1
+    product = 1
+    max_devices = 3
+    is_active = $true
+    expires_at = "2026-11-13T10:30:00Z"
+} | ConvertTo-Json
+$newLicense = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/licenses/licenses/" -Method Post -Headers $h -ContentType "application/json" -Body $license
+Write-Host "License Created: $($newLicense.key)"
+
+# Activate a device
+Write-Host "`nActivating Device..."
+$device = @{
+    device_name = "Test Device"
+    device_id = "TEST-001"
+} | ConvertTo-Json
+$licenseId = $newLicense.id
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/licenses/licenses/$licenseId/activate_device/" -Method Post -Headers $h -ContentType "application/json" -Body $device | ConvertTo-Json
+
+# List licenses
+Write-Host "`nMy Licenses:"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/licenses/licenses/" -Headers $h | ConvertTo-Json
+
+================================================================================
